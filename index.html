@@ -195,7 +195,6 @@
 </style>
 </head>
 <body>
-
 <div id="authScreen">
   <div class="auth-box">
     <h1 id="authTitle">Вход в мессенджер</h1>
@@ -206,7 +205,6 @@
     <button class="switch-btn" id="authSwitchBtn" onclick="toggleMode()">Нет аккаунта? Зарегистрироваться</button>
   </div>
 </div>
-
 <div id="mainScreen">
   <div id="chatList">
     <div class="chatListHeader">
@@ -235,7 +233,6 @@
     </div>
   </div>
 </div>
-
 <script src="/socket.io/socket.io.js"></script>
 <script>
 let mode = 'login';
@@ -244,9 +241,7 @@ let currentAvatarColor = '#5288c1';
 let currentChat = null;
 let allUsers = [];
 let allMessages = [];
-
 const socket = io();
-
 function toggleMode() {
   mode = mode === 'login' ? 'register' : 'login';
   document.getElementById('authTitle').textContent = mode === 'login' ? 'Вход в мессенджер' : 'Регистрация';
@@ -259,12 +254,10 @@ function toggleMode() {
   const password = document.getElementById('passwordInput').value;
   const errEl = document.getElementById('authError');
   errEl.textContent = 'Проверка...';
-
   if (!username || !password) {
     errEl.textContent = 'Заполните все поля';
     return;
   }
-
   try {
     const res = await fetch('/api/' + mode, {
       method: 'POST',
@@ -294,24 +287,20 @@ function toggleMode() {
     errEl.textContent = 'Ошибка соединения: ' + e.message;
   }
 }
-
 function enterMainScreen() {
   document.getElementById('authScreen').style.display = 'none';
   document.getElementById('mainScreen').classList.add('active');
   socket.emit('login', currentUser);
   loadUsers();
 }
-
 function logout() {
   location.reload();
 }
-
 async function loadUsers() {
   const res = await fetch('/api/users');
   allUsers = await res.json();
   renderUsers();
 }
-
 function renderUsers() {
   const ul = document.getElementById('usersList');
   ul.innerHTML = '';
@@ -324,16 +313,6 @@ function renderUsers() {
     const li = document.createElement('li');
     li.className = 'userItem' + (currentChat === u.username ? ' selected' : '');
     li.onclick = () => openChat(u.username);
-    let html = '<div class="avatar" style="background:' + u.avatarColor + '">' + u.username[0].toUpperCase();
-    if (u.online) html += '<span class="onlineDot"></span>';
-    html += '</div>';
-    html += '<div class="userInfo">';
-    html += '<div class="userName">' + escapeHtml(u.username) + '</div>';
-    html += '<div class="userStatus">' + (u.online ? 'в сети' : 'не в сети') + '</div>';
-    html += '</div>';
-    li.innerHTML = html;
-    ul.appendChild(li);
-  });
 }
 async function openChat(username) {
   currentChat = username;
@@ -348,13 +327,11 @@ async function openChat(username) {
   renderUsers();
   await loadMessages();
 }
-
 function closeChat() {
   currentChat = null;
   document.getElementById('mainScreen').classList.remove('chat-open');
   renderUsers();
 }
-
 async function loadMessages() {
   const res = await fetch(/api/messages?user=${encodeURIComponent(currentUser)}&with=${encodeURIComponent(currentChat)});
   const msgs = await res.json();
@@ -362,7 +339,6 @@ async function loadMessages() {
   allMessages.push(...msgs);
   renderMessages();
 }
-
 function renderMessages() {
   const area = document.getElementById('messagesArea');
   if (!currentChat) {
@@ -391,7 +367,6 @@ if (msgs.length === 0) {
   });
   area.scrollTop = area.scrollHeight;
 }
-
 function sendMessage() {
   const input = document.getElementById('messageInput');
   const text = input.value.trim();
@@ -399,11 +374,9 @@ function sendMessage() {
   socket.emit('send_message', { to: currentChat, text });
   input.value = '';
 }
-
 document.getElementById('messageInput').addEventListener('keydown', e => {
   if (e.key === 'Enter') sendMessage();
 });
-
 function sendImage(event) {
   const file = event.target.files[0];
   if (!file || !currentChat) return;
@@ -418,7 +391,6 @@ function sendImage(event) {
   reader.readAsDataURL(file);
   event.target.value = '';
 }
-
 socket.on('users_update', (list) => {
   allUsers = list;
   renderUsers();
@@ -429,7 +401,6 @@ socket.on('users_update', (list) => {
     }
   }
 });
-
 socket.on('new_message', (msg) => {
   allMessages.push(msg);
   if (currentChat && ((msg.from === currentUser && msg.to === currentChat) || (msg.from === currentChat && msg.to === currentUser))) {
@@ -441,7 +412,6 @@ socket.on('new_message', (msg) => {
     }
   }
 });
-
 function showToast(text) {
   const toast = document.createElement('div');
   toast.textContent = text;
@@ -449,7 +419,6 @@ function showToast(text) {
   document.body.appendChild(toast);
   setTimeout(() => toast.remove(), 3000);
 }
-
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, function(c) {
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
