@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Мессенджер</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -12,18 +12,13 @@
     color: #fff;
     height: 100dvh;
     overflow: hidden;
-    display: flex;
-    flex-direction: column;
   }
-
-  /* ===== Экран авторизации ===== */
   #authScreen {
     display: flex;
     align-items: center;
     justify-content: center;
     height: 100dvh;
     padding: 20px;
-    background: linear-gradient(135deg, #17212b 0%, #0e1621 100%);
   }
   .auth-box {
     width: 100%;
@@ -31,14 +26,8 @@
     background: #242f3d;
     border-radius: 16px;
     padding: 28px 24px;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
   }
-  .auth-box h1 {
-    text-align: center;
-    margin-bottom: 20px;
-    font-size: 22px;
-    color: #fff;
-  }
+  .auth-box h1 { text-align: center; margin-bottom: 20px; font-size: 22px; }
   .auth-box input {
     width: 100%;
     padding: 12px 14px;
@@ -64,12 +53,7 @@
     margin-bottom: 8px;
   }
   .auth-box button:active { opacity: 0.8; }
-  .auth-box .switch-btn {
-    background: transparent;
-    color: #5288c1;
-    font-weight: 500;
-    font-size: 14px;
-  }
+  .auth-box .switch-btn { background: transparent; color: #5288c1; font-size: 14px; }
   .auth-error {
     color: #e17076;
     font-size: 13px;
@@ -77,16 +61,8 @@
     margin-bottom: 10px;
     min-height: 18px;
   }
-
-  /* ===== Основной экран ===== */
-  #mainScreen {
-    display: none;
-    height: 100dvh;
-    flex-direction: row;
-  }
+  #mainScreen { display: none; height: 100dvh; flex-direction: row; }
   #mainScreen.active { display: flex; }
-
-  /* Список чатов */
   #chatList {
     width: 320px;
     background: #17212b;
@@ -99,30 +75,18 @@
     padding: 14px 16px;
     background: #242f3d;
     font-weight: 600;
-    font-size: 16px;
     display: flex;
     justify-content: space-between;
     align-items: center;
   }
-  .chatListHeader button {
-    background: none;
-    border: none;
-    color: #e17076;
-    font-size: 13px;
-    cursor: pointer;
-  }
-  #usersList {
-    flex: 1;
-    overflow-y: auto;
-    list-style: none;
-  }
+  .chatListHeader button { background: none; border: none; color: #e17076; font-size: 13px; cursor: pointer; }
+  #usersList { flex: 1; overflow-y: auto; list-style: none; }
   .userItem {
     display: flex;
     align-items: center;
     padding: 10px 14px;
     cursor: pointer;
     border-bottom: 1px solid #1b2530;
-    transition: background 0.15s;
   }
   .userItem:hover, .userItem.selected { background: #242f3d; }
   .avatar {
@@ -134,7 +98,6 @@
     justify-content: center;
     font-weight: 600;
     font-size: 17px;
-    color: #fff;
     margin-right: 12px;
     flex-shrink: 0;
     position: relative;
@@ -152,15 +115,7 @@
   .userInfo { flex: 1; min-width: 0; }
   .userName { font-size: 15px; font-weight: 500; }
   .userStatus { font-size: 12px; color: #7f91a4; margin-top: 2px; }
-
-  /* Окно чата */
-  #chatWindow {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    background: #0e1621;
-    min-width: 0;
-  }
+  #chatWindow { flex: 1; display: flex; flex-direction: column; background: #0e1621; min-width: 0; }
   #chatHeader {
     padding: 12px 16px;
     background: #242f3d;
@@ -169,20 +124,11 @@
     border-bottom: 1px solid #17212b;
     min-height: 60px;
   }
-  #backBtn {
-    display: none;
-    background: none;
-    border: none;
-    color: #fff;
-    font-size: 22px;
-    margin-right: 10px;
-    cursor: pointer;
-  }
+  #backBtn { display: none; background: none; border: none; color: #fff; font-size: 22px; margin-right: 10px; cursor: pointer; }
   #chatHeader .avatar { width: 36px; height: 36px; font-size: 15px; }
   #chatHeaderInfo { flex: 1; }
   #chatHeaderName { font-weight: 600; font-size: 15px; }
   #chatHeaderStatus { font-size: 12px; color: #7f91a4; }
-
   #messagesArea {
     flex: 1;
     overflow-y: auto;
@@ -191,52 +137,19 @@
     flex-direction: column;
     gap: 6px;
   }
-  .emptyState {
-    color: #7f91a4;
-    text-align: center;
-    margin: auto;
-    font-size: 14px;
-  }
+  .emptyState { color: #7f91a4; text-align: center; margin: auto; font-size: 14px; }
   .msg {
-    max-width: 70%;
+   max-width: 70%;
     padding: 8px 12px;
     border-radius: 14px;
     font-size: 14px;
     line-height: 1.4;
     word-wrap: break-word;
-    position: relative;
-    animation: fadeIn 0.2s ease;
   }
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(6px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  .msg.own {
-    align-self: flex-end;
-    background: #2b5278;
-    border-bottom-right-radius: 4px;
-  }
-  .msg.other {
-    align-self: flex-start;
-    background: #182533;
-    border-bottom-left-radius: 4px;
-  }
-  .msg .time {
-    font-size: 10px;
-    color: #8ba3b8;
-    float: right;
-    margin-left: 8px;
-    margin-top: 4px;
-  }
-  .msg img {
-    max-width: 100%;
-    border-radius: 10px;
-    display: block;
-    margin-bottom: 4px;
-    cursor: pointer;
-  }
-
-  /* Поле ввода */
+  .msg.own { align-self: flex-end; background: #2b5278; border-bottom-right-radius: 4px; }
+  .msg.other { align-self: flex-start; background: #182533; border-bottom-left-radius: 4px; }
+  .msg .time { font-size: 10px; color: #8ba3b8; float: right; margin-left: 8px; margin-top: 4px; }
+  .msg img { max-width: 100%; border-radius: 10px; display: block; margin-bottom: 4px; }
   #inputArea {
     padding: 10px 14px;
     background: #242f3d;
@@ -244,15 +157,7 @@
     gap: 8px;
     align-items: center;
   }
-  #inputArea button.iconBtn {
-    background: none;
-    border: none;
-    color: #5288c1;
-    font-size: 24px;
-    cursor: pointer;
-    padding: 4px;
-    flex-shrink: 0;
-  }
+  #inputArea button.iconBtn { background: none; border: none; color: #5288c1; font-size: 24px; cursor: pointer; padding: 4px; flex-shrink: 0; }
   #messageInput {
     flex: 1;
     padding: 10px 14px;
@@ -275,23 +180,13 @@
     cursor: pointer;
     flex-shrink: 0;
   }
-  #sendBtn:active { opacity: 0.8; }
-
-  /* ===== Адаптив под узкий экран / портрет ===== */
   @media (max-width: 700px) {
-    #chatList {
-      width: 100%;
-    }
-    #chatWindow {
-      display: none;
-      width: 100%;
-    }
+    #chatList { width: 100%; }
+    #chatWindow { display: none; width: 100%; }
     #mainScreen.chat-open #chatList { display: none; }
     #mainScreen.chat-open #chatWindow { display: flex; }
     #backBtn { display: block; }
   }
-
-  /* Горизонтальная ориентация на телефоне */
   @media (max-height: 450px) and (orientation: landscape) {
     #chatHeader { min-height: 48px; padding: 8px 14px; }
     #inputArea { padding: 6px 10px; }
@@ -301,7 +196,6 @@
 </head>
 <body>
 
-<!-- ЭКРАН АВТОРИЗАЦИИ -->
 <div id="authScreen">
   <div class="auth-box">
     <h1 id="authTitle">Вход в мессенджер</h1>
@@ -313,7 +207,6 @@
   </div>
 </div>
 
-<!-- ОСНОВНОЙ ЭКРАН -->
 <div id="mainScreen">
   <div id="chatList">
     <div class="chatListHeader">
@@ -322,7 +215,6 @@
     </div>
     <ul id="usersList"></ul>
   </div>
-
   <div id="chatWindow">
     <div id="chatHeader">
       <button id="backBtn" onclick="closeChat()">←</button>
@@ -330,7 +222,7 @@
       <div id="chatHeaderInfo">
         <div id="chatHeaderName">Выберите чат</div>
         <div id="chatHeaderStatus"></div>
-        </div>
+      </div>
     </div>
     <div id="messagesArea">
       <div class="emptyState">Выберите собеседника слева, чтобы начать общение</div>
@@ -346,16 +238,15 @@
 
 <script src="/socket.io/socket.io.js"></script>
 <script>
-let mode = 'login'; // 'login' или 'register'
+let mode = 'login';
 let currentUser = null;
 let currentAvatarColor = '#5288c1';
 let currentChat = null;
 let allUsers = [];
-let allMessages = []; // история всех сообщений
+let allMessages = [];
 
 const socket = io();
 
-// ===== Авторизация =====
 function toggleMode() {
   mode = mode === 'login' ? 'register' : 'login';
   document.getElementById('authTitle').textContent = mode === 'login' ? 'Вход в мессенджер' : 'Регистрация';
@@ -363,12 +254,11 @@ function toggleMode() {
   document.getElementById('authSwitchBtn').textContent = mode === 'login' ? 'Нет аккаунта? Зарегистрироваться' : 'Уже есть аккаунт? Войти';
   document.getElementById('authError').textContent = '';
 }
-
-async function submitAuth() {
+ async function submitAuth() {
   const username = document.getElementById('usernameInput').value.trim();
   const password = document.getElementById('passwordInput').value;
   const errEl = document.getElementById('authError');
-  errEl.textContent = '';
+  errEl.textContent = 'Проверка...';
 
   if (!username || !password) {
     errEl.textContent = 'Заполните все поля';
@@ -386,9 +276,7 @@ async function submitAuth() {
       errEl.textContent = data.error || 'Ошибка';
       return;
     }
-    // Успешно
     if (mode === 'register') {
-      // После регистрации сразу логинимся
       const loginRes = await fetch('/api/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -400,9 +288,10 @@ async function submitAuth() {
       currentAvatarColor = data.avatarColor;
     }
     currentUser = username;
+    errEl.textContent = '';
     enterMainScreen();
   } catch (e) {
-    errEl.textContent = 'Ошибка соединения';
+    errEl.textContent = 'Ошибка соединения: ' + e.message;
   }
 }
 
@@ -417,7 +306,6 @@ function logout() {
   location.reload();
 }
 
-// ===== Загрузка пользователей =====
 async function loadUsers() {
   const res = await fetch('/api/users');
   allUsers = await res.json();
@@ -429,7 +317,7 @@ function renderUsers() {
   ul.innerHTML = '';
   const others = allUsers.filter(u => u.username !== currentUser);
   if (others.length === 0) {
-    ul.innerHTML = '<li style="padding:20px;color:#7f91a4;text-align:center;font-size:14px">Пока нет других пользователей. Зарегистрируй друга!</li>';
+    ul.innerHTML = '<li style="padding:20px;color:#7f91a4;text-align:center;font-size:14px">Пока нет других пользователей.</li>';
     return;
   }
   others.forEach(u => {
@@ -449,7 +337,7 @@ function renderUsers() {
     ul.appendChild(li);
   });
 }
-  // ===== Открытие чата =====
+
 async function openChat(username) {
   currentChat = username;
   const u = allUsers.find(x => x.username === username);
@@ -481,120 +369,10 @@ async function loadMessages() {
 function renderMessages() {
   const area = document.getElementById('messagesArea');
   if (!currentChat) {
-    area.innerHTML = '<div class="emptyState">Выберите собеседника слева, чтобы начать общение</div>';
+    area.innerHTML = '<div class="emptyState">Выберите собеседника слева</div>';
     return;
   }
   const msgs = allMessages.filter(m =>
     (m.from === currentUser && m.to === currentChat) ||
     (m.from === currentChat && m.to === currentUser)
   ).sort((a, b) => a.time - b.time);
-
-  if (msgs.length === 0) {
-    area.innerHTML = '<div class="emptyState">Сообщений пока нет. Напиши первым!</div>';
-    return;
-  }
-  area.innerHTML = '';
-  msgs.forEach(m => {
-    const div = document.createElement('div');
-    div.className = 'msg ' + (m.from === currentUser ? 'own' : 'other');
-    const time = new Date(m.time).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-    div.innerHTML = 
-      ${m.image ? <img src="${m.image}" onclick="window.open(this.src)" /> : ''}
-      ${m.text ? escapeHtml(m.text) : ''}
-      <span class="time">${time}</span>
-    ;
-    area.appendChild(div);
-  });
-  area.scrollTop = area.scrollHeight;
-}
-
-// ===== Отправка =====
-function sendMessage() {
-  const input = document.getElementById('messageInput');
-  const text = input.value.trim();
-  if (!text || !currentChat) return;
-  socket.emit('send_message', { to: currentChat, text });
-  input.value = '';
-}
-
-document.getElementById('messageInput').addEventListener('keydown', e => {
-  if (e.key === 'Enter') sendMessage();
-});
-
-function sendImage(event) {
-  const file = event.target.files[0];
-  if (!file || !currentChat) return;
-  if (file.size > 4 * 1024 * 1024) {
-    alert('Картинка слишком большая (макс 4 МБ)');
-    return;
-  }
-  const reader = new FileReader();
-  reader.onload = () => {
-    socket.emit('send_message', { to: currentChat, image: reader.result });
-  };
-  reader.readAsDataURL(file);
-  event.target.value = '';
-}
-
-// ===== Socket-события =====
-socket.on('users_update', (list) => {
-  allUsers = list;
-  renderUsers();
-  if (currentChat) {
-    const u = list.find(x => x.username === currentChat);
-    if (u) {
-      document.getElementById('chatHeaderStatus').textContent = u.online ? 'в сети' : 'не в сети';
-    }
-  }
-});
-
-socket.on('new_message', (msg) => {
-  allMessages.push(msg);
-  // Если открыт чат с этим пользователем — рендерим
-  if (currentChat && ((msg.from === currentUser && msg.to === currentChat) || (msg.from === currentChat && msg.to === currentUser))) {
-    renderMessages();
-  }
-  // Уведомление
-  if (msg.to === currentUser && msg.from !== currentUser) {
-    if (currentChat !== msg.from) {
-      playNotification();
-      showToast(Новое сообщение от ${msg.from});
-    } else {
-      playNotification();
-    }
-  }
-});
-  function playNotification() {
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.frequency.value = 880;
-    gain.gain.setValueAtTime(0.15, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.15);
-  } catch (e) {}
-}
-
-function showToast(text) {
-  const toast = document.createElement('div');
-  toast.textContent = text;
-  toast.style.cssText = 
-    position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
-    background: #5288c1; color: #fff; padding: 10px 18px; border-radius: 10px;
-    font-size: 14px; z-index: 9999; box-shadow: 0 4px 16px rgba(0,0,0,0.4);
-    animation: fadeIn 0.2s ease;
-  ;
-  document.body.appendChild(toast);
-  setTimeout(() => toast.remove(), 3000);
-}
-
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-</script>
-</body>
-</html>
