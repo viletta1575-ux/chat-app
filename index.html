@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Мессенджер</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 16px; background: #1e1e1e; color: #fff; }
+    #messages { list-style: none; padding: 0; }
+    #messages li { padding: 8px 12px; margin-bottom: 8px; background: #333; border-radius: 8px; }
+    #input { width: 70%; padding: 10px; border-radius: 8px; border: none; }
+    button { padding: 10px 16px; border-radius: 8px; border: none; background: #4a9eff; color: #fff; font-weight: bold; }
+    .row { position: fixed; bottom: 0; left: 0; right: 0; padding: 12px; background: #111; display: flex; gap: 8px; }
+  </style>
+</head>
+<body>
+  <h2>Общий чат</h2>
+  <ul id="messages"></ul>
+  <div class="row">
+    <input id="input" autocomplete="off" placeholder="Напиши сообщение..." />
+    <button onclick="send()">Отправить</button>
+  </div>
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    socket.on('chat message', (msg) => {
+      const li = document.createElement('li');
+      li.textContent = msg;
+      document.getElementById('messages').appendChild(li);
+      window.scrollTo(0, document.body.scrollHeight);
+    });
+    function send() {
+      const input = document.getElementById('input');
+      if (input.value.trim()) {
+        socket.emit('chat message', input.value);
+        input.value = '';
+      }
+    }
+    document.getElementById('input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') send();
+    });
+  </script>
+</body>
+</html>
