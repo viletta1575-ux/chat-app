@@ -1,12 +1,119 @@
-{
-  "name": "chat-app",
-  "version": "1.0.0",
-  "main": "server.js",
-  "scripts": {
-    "start": "node server.js"
-  },
-  "dependencies": {
-    "express": "^4.18.2",
-    "socket.io": "^4.7.2"
+</div>
+    </div>
+    <div id="messagesArea">
+      <div class="emptyState">Выберите собеседника слева, чтобы начать общение</div>
+    </div>
+    <div id="inputArea">
+      <button class="iconBtn" onclick="document.getElementById('imageInput').click()">📎</button>
+      <input type="file" id="imageInput" accept="image/*" style="display:none" onchange="sendImage(event)" />
+      <input id="messageInput" placeholder="Написать сообщение..." autocomplete="off" />
+      <button id="sendBtn" onclick="sendMessage()">➤</button>
+    </div>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+let mode = 'login'; // 'login' или 'register'
+let currentUser = null;
+let currentAvatarColor = '#5288c1';
+let currentChat = null;
+let allUsers = [];
+let allMessages = []; // история всех сообщений
+
+const socket = io();
+
+// ===== Авторизация =====
+function toggleMode() {
+  mode = mode === 'login' ? 'register' : 'login';
+  document.getElementById('authTitle').textContent = mode === 'login' ? 'Вход в мессенджер' : 'Регистрация';
+  document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'Войти' : 'Зарегистрироваться';
+  document.getElementById('authSwitchBtn').textContent = mode === 'login' ? 'Нет аккаунта? Зарегистрироваться' : 'Уже есть аккаунт? Войти';
+  document.getElementById('authError').textContent = '';
+}
+
+async function submitAuth() {
+  const username = document.getElementById('usernameInput').value.trim();
+  const password = document.getElementById('passwordInput').value;
+  const errEl = document.getElementById('authError');
+  errEl.textContent = '';
+
+  if (!username || !password) {
+    errEl.textContent = 'Заполните все поля';
+    return;
   }
+
+  try {
+    const res = await fetch('/api/' + mode, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      errEl.textContent = data.error || 'Ошибка';
+      return;
+    }
+    // Успешно
+    if (mode === 'register') {
+      // После регистрации сразу логинимся
+      const loginRes = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      const loginData = await loginRes.json();
+      currentAvatarColor = loginData.avatarColor;
+    } else {
+      currentAvatarColor = data.avatarColor;
+    }
+    currentUser = username;
+    enterMainScreen();
+  } catch (e) {
+    errEl.textContent = 'Ошибка соединения';
+  }
+}
+
+function enterMainScreen() {
+  document.getElementById('authScreen').style.display = 'none';
+  document.getElementById('mainScreen').classList.add('active');
+  socket.emit('login', currentUser);
+  loadUsers();
+}
+
+function logout() {
+  location.reload();
+}
+
+// ===== Загрузка пользователей =====
+async function loadUsers() {
+  const res = await fetch('/api/users');
+  allUsers = await res.json();
+  renderUsers();
+}
+
+function renderUsers() {
+  const ul = document.getElementById('usersList');
+  ul.innerHTML = '';
+  const others = allUsers.filter(u => u.username !== currentUser);
+  if (others.length === 0) {
+    ul.innerHTML = '<li style="padding:20px;color:#7f91a4;text-align:center;font-size:14px">Пока нет других пользователей. Зарегистрируй друга!</li>';
+    return;
+  }
+  others.forEach(u => {
+    const li = document.createElement('li');
+    li.className = 'userItem' + (currentChat === u.username ? ' selected' : '');
+    li.onclick = () => openChat(u.username);
+    li.innerHTML = 
+      <div class="avatar" style="background:${u.avatarColor}">
+        ${u.username[0].toUpperCase()}
+        ${u.online ? '<span class="onlineDot"></span>' : ''}
+      </div>
+      <div class="userInfo">
+        <div class="userName">${escapeHtml(u.username)}</div>
+        <div class="userStatus">${u.online ? 'в сети' : 'не в сети'}</div>
+      </div>
+    ;
+    ul.appendChild(li);
+  });
 }
