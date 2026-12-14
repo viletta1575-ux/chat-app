@@ -324,20 +324,17 @@ function renderUsers() {
     const li = document.createElement('li');
     li.className = 'userItem' + (currentChat === u.username ? ' selected' : '');
     li.onclick = () => openChat(u.username);
-    li.innerHTML = 
-      <div class="avatar" style="background:${u.avatarColor}">
-        ${u.username[0].toUpperCase()}
-        ${u.online ? '<span class="onlineDot"></span>' : ''}
-      </div>
-      <div class="userInfo">
-        <div class="userName">${escapeHtml(u.username)}</div>
-        <div class="userStatus">${u.online ? 'в сети' : 'не в сети'}</div>
-      </div>
-    ;
+    let html = '<div class="avatar" style="background:' + u.avatarColor + '">' + u.username[0].toUpperCase();
+    if (u.online) html += '<span class="onlineDot"></span>';
+    html += '</div>';
+    html += '<div class="userInfo">';
+    html += '<div class="userName">' + escapeHtml(u.username) + '</div>';
+    html += '<div class="userStatus">' + (u.online ? 'в сети' : 'не в сети') + '</div>';
+    html += '</div>';
+    li.innerHTML = html;
     ul.appendChild(li);
   });
 }
-
 async function openChat(username) {
   currentChat = username;
   const u = allUsers.find(x => x.username === username);
