@@ -376,3 +376,90 @@ function renderMessages() {
     (m.from === currentUser && m.to === currentChat) ||
     (m.from === currentChat && m.to === currentUser)
   ).sort((a, b) => a.time - b.time);
+if (msgs.length === 0) {
+    area.innerHTML = '<div class="emptyState">Сообщений пока нет.</div>';
+    return;
+  }
+  area.innerHTML = '';
+  msgs.forEach(m => {
+    const div = document.createElement('div');
+    div.className = 'msg ' + (m.from === currentUser ? 'own' : 'other');
+    const time = new Date(m.time).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    div.innerHTML = 
+      ${m.image ? <img src="${m.image}" onclick="window.open(this.src)" /> : ''}
+      ${m.text ? escapeHtml(m.text) : ''}
+      <span class="time">${time}</span>
+    ;
+    area.appendChild(div);
+  });
+  area.scrollTop = area.scrollHeight;
+}
+
+function sendMessage() {
+  const input = document.getElementById('messageInput');
+  const text = input.value.trim();
+  if (!text || !currentChat) return;
+  socket.emit('send_message', { to: currentChat, text });
+  input.value = '';
+}
+
+document.getElementById('messageInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') sendMessage();
+});
+
+function sendImage(event) {
+  const file = event.target.files[0];
+  if (!file || !currentChat) return;
+  if (file.size > 4 * 1024 * 1024) {
+    alert('Картинка слишком большая (макс 4 МБ)');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    socket.emit('send_message', { to: currentChat, image: reader.result });
+  };
+  reader.readAsDataURL(file);
+  event.target.value = '';
+}
+
+socket.on('users_update', (list) => {
+  allUsers = list;
+  renderUsers();
+  if (currentChat) {
+    const u = list.find(x => x.username === currentChat);
+    if (u) {
+      document.getElementById('chatHeaderStatus').textContent = u.online ? 'в сети' : 'не в сети';
+    }
+  }
+});
+
+socket.on('new_message', (msg) => {
+  allMessages.push(msg);
+  if (currentChat && ((msg.from === currentUser && msg.to === currentChat) || (msg.from === currentChat && msg.to === currentUser))) {
+    renderMessages();
+  }
+  if (msg.to === currentUser && msg.from !== currentUser) {
+    if (currentChat !== msg.from) {
+      showToast(Новое сообщение от ${msg.from});
+    }
+  }
+});
+
+function showToast(text) {
+  const toast = document.createElement('div');
+  toast.textContent = text;
+  toast.style.cssText = 
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+    background: #5288c1; color: #fff; padding: 10px 18px; border-radius: 10px;
+    font-size: 14px; z-index: 9999; box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+  ;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+</script>
+</body>
+</html>
